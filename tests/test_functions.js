@@ -1,0 +1,17 @@
+'use strict';
+const P=require('../static/functions.js'),assert=require('node:assert/strict');
+assert.equal(P.parse('2x^2 - 3x + 1')(3),10);
+assert.equal(P.parse('-x^2')(-4),-16);
+assert.equal(P.parse('2^-3')(1),.125);
+assert.equal(P.parse('2^3^2')(0),512);
+assert.equal(P.parse('2(x+2)(x-1)')(2),8);
+assert(Math.abs(P.parse('sin(pi/2)+cos(0)')(0)-2)<1e-9);
+assert.equal(P.parse('log(1000)+ln(e)')(0),4);
+assert.equal(P.sample(P.parse('1/x'),0),null);
+assert.equal(P.sample(P.parse('sqrt(x)'),-1),null);
+for(const x of ['','3+','(2','sqrt()','x..','Math.abs(x)','sin(x))','xx','(x+2);1'])assert.throws(()=>P.parse(x));
+const paths=[],ctx=new Proxy({lineTo(...a){paths.push(a)}},{get:(t,k)=>t[k]||(()=>{})});
+const view=P.draw({width:1200,height:660,getContext:()=>ctx},{a:'1/x',b:'cos(x)',zoom:0});
+assert.equal(view.functions.length,2);
+assert(paths.length>1000&&paths.every(points=>points.every(Number.isFinite)));
+console.log('Function grammar, domain handling and rendering coordinates passed');

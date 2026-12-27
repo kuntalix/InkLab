@@ -1,0 +1,99 @@
+/* Notebook explorer: compact, original InkLab tree with familiar IDE navigation. */
+#sidebar{width:295px}
+#sidebar .explorer-header{align-items:center;gap:5px;margin:15px 0 5px;padding:5px 3px 6px;letter-spacing:.65px;border-bottom:1px solid var(--line);font-size:10px;flex-shrink:0}
+.explorer-header>span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#bookCount{font-variant-numeric:tabular-nums;letter-spacing:0;opacity:.8}
+#explorerActions{display:flex;align-items:center;gap:1px}
+#sidebar .explorer-tool{display:inline-grid;place-items:center;width:23px;height:25px;min-width:0;padding:0;line-height:1;font-size:16px;font-weight:500;border:0;border-radius:5px;background:none;color:var(--muted);cursor:pointer}
+#sidebar .explorer-tool:hover,#sidebar .explorer-tool:focus-visible{background:var(--accent-soft);color:var(--accent)}
+#notebookList{padding:2px 0 8px;overflow:auto;min-height:170px;flex:1 0 170px}
+.explorer-tree{font-size:13px;min-width:0}
+.explorer-group,.explorer-children{position:relative}
+.explorer-children:before{content:"";position:absolute;left:calc(10px + var(--guide)*15px);top:0;bottom:5px;border-left:1px solid var(--line);pointer-events:none;z-index:1}
+.explorer-row{position:relative;display:flex;align-items:center;min-height:31px;border-radius:5px;padding-left:calc(var(--depth)*15px);gap:0}
+.explorer-row:hover,.explorer-row:focus-within{background:var(--accent-soft)}
+.explorer-row.selected{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+#sidebar .explorer-node{display:flex;align-items:center;gap:6px;min-width:0;flex:1;height:31px;padding:0 3px;border:0;box-shadow:none;background:none;color:var(--ink);text-align:left;border-radius:4px;font-size:13px;font-weight:400;cursor:pointer}
+#sidebar .explorer-folder{font-weight:600}
+#sidebar .explorer-node:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+#sidebar .selected .explorer-node{color:var(--accent);font-weight:600}
+.explorer-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.explorer-icon{display:block;position:relative;flex:none;box-sizing:border-box}
+.explorer-icon.chevron,.explorer-icon.chevron-spacer{width:13px;height:15px}
+.explorer-icon.chevron:after{content:"";position:absolute;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);left:2px;top:4px}
+.explorer-icon.chevron.expanded:after{transform:rotate(45deg);top:2px}
+.explorer-icon.folder{width:16px;height:11px;background:#c18b31;border-radius:2px;margin-top:3px}
+.explorer-icon.folder:before{content:"";position:absolute;width:7px;height:4px;top:-3px;left:0;background:#c18b31;border-radius:2px 2px 0 0}
+.explorer-icon.folder.open{background:#e4b55c;transform:skew(-7deg)}
+.explorer-icon.document{width:12px;height:15px;margin:0 2px;border:1.5px solid var(--accent);border-radius:2px}
+.explorer-icon.document:before,.explorer-icon.document:after{content:"";position:absolute;left:2px;right:2px;height:1px;background:var(--accent);top:5px}
+.explorer-icon.document:after{top:8px}
+#sidebar .explorer-more{flex:none;width:23px;opacity:0;margin-right:2px}
+.explorer-row:hover .explorer-more,.explorer-row:focus-within .explorer-more{opacity:1}
+.explorer-empty{padding:5px 6px 6px calc(var(--depth)*15px + 25px);font-size:11px;color:var(--muted);font-style:italic}
+.explorer-empty-root{font-size:12px;color:var(--muted);margin:8px 5px;line-height:1.5}
+.explorer-menu,.explorer-form{display:grid;gap:10px}
+.explorer-menu button{text-align:left}
+.explorer-error{color:var(--danger,#e75b70);font-size:13px;line-height:1.45}
+.explorer-error:empty{display:none}
+@media(max-width:1000px){#sidebar{width:270px}}
+@media(max-width:560px){#sidebar{width:min(295px,90vw)}.explorer-more{opacity:1!important}}
+@media(hover:none){#sidebar .explorer-more{opacity:1}}
+
+.explorer-tools-section{border-top:1px solid var(--line);padding:4px 0;flex:none}
+#sidebar .explorer-tools-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:7px 5px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+#sidebar .explorer-tools-toggle:hover{color:var(--accent);background:var(--accent-soft)}
+#explorerTools[hidden]{display:none!important}
+#sidebar .explorer-tools-section .quick-tools{margin:0}
+
+.explorer-location-row{display:flex;align-items:center;gap:5px;padding:2px 0 4px;flex:none}
+#sidebar .explorer-location-row button{border:none;background:transparent;padding:4px 5px;color:var(--muted);font-size:12px;min-width:0}
+#explorerLocation{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:1;text-align:left}
+#explorerQuick{display:flex;gap:4px;flex:none;margin-bottom:5px}
+#sidebar #explorerQuick button{font-size:11px;padding:5px 7px;flex:1;white-space:nowrap}
+.explorer-row.folder-selected{background:var(--accent-soft);box-shadow:inset 2px 0 0 var(--accent)}
+.explorer-external{margin-top:12px;border-top:1px solid var(--line)}
+.explorer-path{overflow-wrap:anywhere;word-break:break-word}
+.file-location{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);border:0;background:transparent;padding:0;font-size:12px;text-align:left;margin-top:4px}
+.file-location:hover{color:var(--accent);text-decoration:underline}
+.explorer-setting{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:8px}
+.explorer-setting input{accent-color:var(--accent)}
+.explorer-settings-list{display:grid;gap:6px;margin:8px 0 12px}
+#explorerTools button[hidden]{display:none!important}
+
+.explorer-drop{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft)!important}
+
+/* Compact Trash list and sidebar utility dock. */
+.trash-command{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0 10px}
+.trash-command button{font-size:12px;padding:6px 11px}
+.trash-list{border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.trash-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;background:var(--surface)}
+.trash-item+.trash-item{border-top:1px solid var(--line)}
+.trash-item-info{min-width:0;flex:1}
+.trash-item-label{display:flex;gap:8px;align-items:center;min-width:0;font-size:14px}
+.trash-item-label strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trash-item-icon{font-size:18px;color:var(--accent);line-height:1}
+.trash-item-path{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.trash-item-actions{display:flex;gap:6px;flex:none;align-items:center}
+.trash-item-actions button{font-size:12px;padding:6px 10px}
+.trash-item-actions .trash-delete{border-color:var(--line);background:transparent;color:var(--danger)}
+.trash-item-actions .trash-delete:hover{border-color:var(--danger);background:var(--accent-soft)}
+.trash-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+#sidebar{padding:16px 12px 8px;scrollbar-width:thin}
+#sidebar .brand{margin:0 3px 19px}
+#sidebar .new{margin-bottom:11px;padding:9px}
+#sidebar .explorer-header{margin-top:9px;margin-bottom:3px}
+#sidebar .quick-tools{gap:1px}
+#sidebar .quick-tools button{padding:6px 6px;font-size:12px}
+#sidebar .explorer-tools-section{padding:2px 0}
+#sidebar .side-bottom{padding-top:3px;flex-shrink:0}
+.workspace-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:3px 0 7px}
+.workspace-tools[hidden],#workspaceTools button[hidden]{display:none!important}
+#sidebar .workspace-tools .side-action{font-size:12px;padding:6px 7px;border:1px solid var(--line);background:var(--surface);text-align:left;border-radius:6px;white-space:nowrap}
+#sidebar .workspace-tools .side-action:hover{color:var(--accent);background:var(--accent-soft)}
+.workspace-status{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 2px 0;color:var(--muted);border-top:1px solid var(--line);font-size:10px;white-space:nowrap}
+.local-status{display:flex;align-items:center;gap:5px;min-width:0}
+.workspace-status .online-dot{width:6px;height:6px;flex:none}
+#sidebar .workspace-status .version{font-size:9px;letter-spacing:.2px;padding:0;margin:0}
+#notebookList{min-height:125px;flex:1 0 125px;scrollbar-width:thin}
+@media(max-width:520px){.trash-item{flex-wrap:wrap;gap:8px}.trash-item-info{width:100%;flex:1 0 100%}.trash-item-actions{justify-content:flex-end;width:100%}}

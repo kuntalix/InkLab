@@ -1,0 +1,19 @@
+INKLAB 4.0
+
+Extract to a fresh directory and read START-HERE.md.
+Do not replace your old notebooks folder with an older snapshot.
+
+The Personal edition carries the private workspace from the supplied ZIP.
+The Clean edition starts with a sample and can migrate a newer workspace.
+
+New in this version
+- Study desk with focus and break timer, daily goal, tasks and outline.
+- Planner with exams, dates, priorities and practice reviews.
+- Flashcards linked to notebook cells, spaced review and practice mode.
+- Function plotter with trace slider, CSV and editable notebook graphs.
+- Six editable templates and settings for appearance, reading and coding.
+- Less data transferred during autosave, stale save detection and recovery.
+- Normal cell insertion preserves existing editor instances and undo state.
+- Run all shows progress and can stop after a cell or on the first error.
+
+Use start.bat on Windows. No new Python packages are required for these tools.

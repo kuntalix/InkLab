@@ -1,0 +1,26 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const context=vm.createContext({console,uid:(()=>{let i=0;return()=>('id'+(++i))})(),fontName:v=>v||'Segoe UI',clone:v=>JSON.parse(JSON.stringify(v)),dist:(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),segmentDistance:(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t)}});
+const studio=fs.readFileSync('static/studio.js','utf8');
+vm.runInContext(studio.slice(studio.indexOf('function lineSpan'),studio.indexOf('function keyboardEditor')),context);
+vm.runInContext(fs.readFileSync('static/diagram.js','utf8'),context);
+const run=(fn,...args)=>JSON.parse(JSON.stringify(vm.runInContext(fn+'('+args.map(x=>JSON.stringify(x)).join(',')+')',context)));
+const poly=(rx,ry,n=70)=>Array.from({length:n+1},(_,i)=>{const a=i/n*Math.PI*2;return [200+(rx+2*Math.sin(i*1.4))*Math.cos(a),200+(ry+2*Math.cos(i*1.2))*Math.sin(a)]});
+const circle=run('recognize',{kind:'pen',pts:poly(60,59)});assert.equal(circle.kind,'circle');assert(Math.abs(circle.pts[1][0]-circle.pts[0][0]-(circle.pts[1][1]-circle.pts[0][1]))<1e-8);
+assert.equal(run('recognize',{kind:'pen',pts:poly(90,43)}).kind,'ellipse');
+const rectangle=[];for(let i=0;i<=20;i++)rectangle.push([100+i*5,100]);for(let i=1;i<=20;i++)rectangle.push([200,100+i*4]);for(let i=1;i<=20;i++)rectangle.push([200-i*5,180]);for(let i=1;i<=20;i++)rectangle.push([100,180-i*4]);assert.equal(run('recognize',{kind:'pen',pts:rectangle}).kind,'rect');
+assert.equal(run('recognize',{kind:'pen',pts:[[10,10],[30,12],[70,9],[100,11]]}).kind,'line');
+const names=JSON.parse(vm.runInContext('JSON.stringify(Object.keys(TEMPLATE_NAMES))',context));
+for(const name of names){const {shapes,height}=run('diagramTemplate',name);assert(shapes.length>2);assert(height<=2000);const map=new Set(shapes.map(s=>s.id));assert.equal(map.size,shapes.length);for(const s of shapes){if(s.kind==='connector'){assert(map.has(s.from),name+' source');assert(map.has(s.to),name+' destination');const pts=run('connectionPoints',s,shapes);assert(pts.every(p=>p.every(Number.isFinite)),name+' invalid coordinates')}}}
+const t=run('diagramTemplate','list');const edge=t.shapes.find(s=>s.kind==='connector');const orig=run('connectionPoints',edge,t.shapes);t.shapes.find(s=>s.id===edge.to).pts=t.shapes.find(s=>s.id===edge.to).pts.map(p=>[p[0],p[1]+40]);const moved=run('connectionPoints',edge,t.shapes);assert.notDeepEqual(orig,moved);
+edge.route='curve';edge.bend=120;
+const curved=run('connectionPoints',edge,t.shapes);
+assert.equal(curved.length,33);assert(curved.every(p=>p.every(Number.isFinite)));
+assert(run('hitShape',edge,curved[16],t.shapes));assert(!run('hitShape',edge,[999,999],t.shapes));
+const formatted=run('normalizeShapes',[{id:'styled',kind:'text',pts:[[20,100]],text:'A',bold:true,italic:true,underline:true,align:'right'}])[0];
+assert(formatted.bold&&formatted.italic&&formatted.underline&&formatted.align==='right');
+const n=run('normalizeShapes',t.shapes);assert.equal(n.length,t.shapes.length);const cp=run('cloneSelection',n),ids=new Set(cp.map(s=>s.id));assert(cp.filter(s=>s.kind==='connector').every(s=>ids.has(s.from)&&ids.has(s.to)));
+const c=(value,start,end,action,lang='java')=>run('codeTransform',value,start,end,action,lang);
+assert.equal(c('one\ntwo\nthree',5,5,'duplicateDown').value,'one\ntwo\ntwo\nthree');assert.equal(c('one\ntwo\nthree',5,5,'moveUp').value,'two\none\nthree');assert.equal(c('one\ntwo\nthree',5,5,'moveDown').value,'one\nthree\ntwo');assert.deepEqual(c('one\ntwo',5,5,'selectLine'),{value:'one\ntwo',start:4,end:7});
+assert.equal(c('one\ntwo\nthree',5,5,'deleteLine').value,'one\nthree');assert.equal(c('  x();\n  y();',0,13,'toggleComment').value,'  // x();\n  // y();');assert.equal(c('  // x();\n  // y();',0,19,'toggleComment').value,'  x();\n  y();');assert.equal(c('    code',2,2,'unindent').value,'code');
+assert.equal(c('x=1',0,0,'toggleComment','python').value,'# x=1');assert.equal(c('# x=1',0,0,'toggleComment','python').value,'x=1');
+console.log('Smart pen, editable diagram templates ('+names.length+'), dynamic connectors, import, duplication and editor shortcuts passed');

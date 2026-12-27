@@ -1,0 +1,22 @@
+# InkLab private user workspace (including history, PDFs and trash)
+/notebooks/
+.inklab/
+# Local secrets, logs and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+# Python / development
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
